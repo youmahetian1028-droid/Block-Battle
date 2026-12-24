@@ -14,10 +14,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #btns{position:absolute;bottom:10px;width:100%;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}#pad{display:grid;grid-template-columns:auto auto;gap:4px;margin-right:12px}#pad button{font-size:14px;padding:9px 10px}[data-m=w],[data-m=s]{grid-column:span 2}
 button{font:inherit;font-size:18px;color:var(--ink);background:#171c22cc;border:1px solid var(--gold);padding:14px 22px;touch-action:none;user-select:none}
 button:focus-visible{outline:3px solid #fff}
+#g{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stick{display:none}
+.touch .k{display:none}.touch #pad{display:none}
+.touch #stick{display:block;position:absolute;left:14px;bottom:30px;width:128px;height:128px;border-radius:50%;border:2px solid var(--gold);background:#0007;z-index:2;touch-action:none}
+.touch #knob{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:#f2eadbcc;pointer-events:none}
+.touch #btns{left:auto;right:10px;width:206px;height:184px;display:block;bottom:14px}
+.touch #btns>button{position:absolute;width:62px;height:68px;padding:0;border-radius:50%;background:#c9577fd9;border:2px solid #ffd3e0;font-size:16px}
+.touch #btns>button:active{background:#ff86ad}
+.touch #btns>[data-a=heavy]{right:18px;bottom:114px}
+.touch #btns>[data-a=guard]{right:88px;bottom:94px}
+.touch #btns>#dash{right:132px;bottom:22px}
+.touch #btns>[data-a=light]{right:0;bottom:0;width:120px;height:108px;border-radius:50% 50% 44% 44%/62% 62% 38% 38%;font-size:24px}
+.touch #help{font-size:11px;top:32px}
 </style></head><body><div id="g">
 <div class="hp" id="ph"><i></i></div><div class="hp" id="eh"><i></i></div>
 <div id="help">赤＝受け流せる　紫＝防御不可、離れる　青＝飛び道具、避ける　橙＝隕石、輪から出る<br>緑＝突進、横へ　白＝衝撃波、回避　画面を上下にドラッグで角度変更<br>回避 Shift　移動 WASD・矢印キー　視点 C</div><div id="fx" style="position:absolute;inset:0;opacity:0;pointer-events:none"></div><div id="msg"></div>
-<button id="rush" hidden style="position:absolute;top:30%;left:50%;transform:translateX(-50%);font-size:24px;border:3px solid #ffd040;box-shadow:0 0 24px #ffd040;white-space:nowrap">聖光ラッシュ (Space)</button><button id="view" style="position:absolute;top:84px;right:3%;font-size:14px;padding:8px 12px"></button><div id="title" style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(#3a1a5cd9,#0b0614f2);text-align:center;padding:16px"><h1 style="margin:0;font-size:min(11vw,64px);color:#ffd86a;text-shadow:0 0 24px #b040ff">勇者と魔王の決戦</h1><button id="go" style="font-size:20px">スペースキーを押して開始</button><small>スマホはボタンをタップ</small></div><button id="again" hidden style="position:absolute;top:48%;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap">もう一度戦う (Space)</button><div id="btns"><div id="pad"><button data-m="w">奥へ回る</button><button data-m="a">下がる</button><button data-m="d">詰める</button><button data-m="s">手前へ回る</button></div><button id="dash">回避 (Shift)</button><button data-a="light">弱 (J)</button><button data-a="guard">防御 (K)</button><button data-a="heavy">強 (L)</button></div></div>
+<button id="rush" hidden style="position:absolute;top:30%;left:50%;transform:translateX(-50%);font-size:24px;border:3px solid #ffd040;box-shadow:0 0 24px #ffd040;white-space:nowrap">聖光ラッシュ<span class="k"> (Space)</span></button><button id="view" style="position:absolute;top:84px;right:3%;font-size:14px;padding:8px 12px"></button><div id="title" style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(#3a1a5cd9,#0b0614f2);text-align:center;padding:16px"><h1 style="margin:0;font-size:min(11vw,64px);color:#ffd86a;text-shadow:0 0 24px #b040ff">勇者と魔王の決戦</h1><button id="go" style="font-size:20px">スタート</button><small class="k">スペースキーを押して開始</small></div><button id="again" hidden style="position:absolute;top:48%;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap">もう一度戦う<span class="k"> (Space)</span></button><div id="stick" aria-label="移動スティック"><div id="knob"></div></div><div id="btns"><div id="pad"><button data-m="w">奥へ回る</button><button data-m="a">下がる</button><button data-m="d">詰める</button><button data-m="s">手前へ回る</button></div><button id="dash">回避<span class="k"> (Shift)</span></button><button data-a="light">弱<span class="k"> (J)</span></button><button data-a="guard">防御<span class="k"> (K)</span></button><button data-a="heavy">強<span class="k"> (L)</span></button></div></div>
 <script>/* three.js r128, MIT License */
 /**
  * @license
@@ -30,7 +43,7 @@ button:focus-visible{outline:3px solid #fff}
 const R=Math.random,$=s=>document.querySelector(s),root=$('#g');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x1c1230);scene.fog=new THREE.Fog(0x1c1230,11,26);
 const cam=new THREE.PerspectiveCamera(32,1,.1,60),ren=new THREE.WebGLRenderer();root.prepend(ren.domElement);
-let camD=9;function fit(){const w=root.clientWidth,h=root.clientHeight;ren.setSize(w,h);cam.aspect=w/h;const d=Math.max(9,3/(Math.tan(.28)*cam.aspect));camD=d;scene.fog.near=d+2;scene.fog.far=d+30;cam.updateProjectionMatrix()}
+let camD=9;function fit(){const w=root.clientWidth,h=root.clientHeight;ren.setSize(w,h);cam.aspect=w/h;if(h>w)cam.setViewOffset(w,h,0,h*.07,w,h);else cam.clearViewOffset();const d=Math.max(9,3/(Math.tan(.28)*cam.aspect));camD=d;scene.fog.near=d+2;scene.fog.far=d+30;cam.updateProjectionMatrix()}
 addEventListener('resize',fit);fit();
 scene.add(new THREE.HemisphereLight(0xdde8ff,0x3a3020,.85));const sun=new THREE.DirectionalLight(0xffdfb0,.7);sun.position.set(-3,6,4);scene.add(sun);
 const geo=new THREE.BoxGeometry(1,1,1),mats={};
@@ -133,14 +146,20 @@ function strike(){const rest=()=>{S.es='back';S.et=S.phase>1?.25:.4};
  if(hit)harm(22,5);else say('かわした',.5);
  if(S.multi>0){S.multi--;S.es='wind';S.et=.3}else rest()}
 let back=true,blend=1,title=true;try{back=localStorage.getItem('view2')!=='side';blend=back?1:0}catch(e){}
-const key=k=>keys[k]?1:0,input=()=>back?[key('w')-key('s'),key('d')-key('a')]:[key('d')-key('a'),key('s')-key('w')];
-function labels(){$('#view').textContent='視点：'+(back?'後ろ':'横')+' (C)';const t=back?{w:'詰める',a:'左へ回る',d:'右へ回る',s:'下がる'}:{w:'奥へ回る',a:'下がる',d:'詰める',s:'手前へ回る'};for(const k in t)$('[data-m='+k+']').textContent=t[k]}
+const key=k=>keys[k]?1:0,input=()=>back?[key('w')-key('s')-joy.y,key('d')-key('a')+joy.x]:[key('d')-key('a')+joy.x,key('s')-key('w')+joy.y];
+function labels(){$('#view').textContent='視点：'+(back?'後ろ':'横')+(matchMedia('(pointer:coarse),(max-width:700px)').matches?'':' (C)');const t=back?{w:'詰める',a:'左へ回る',d:'右へ回る',s:'下がる'}:{w:'奥へ回る',a:'下がる',d:'詰める',s:'手前へ回る'};for(const k in t)$('[data-m='+k+']').textContent=t[k]}
 function begin(){if(!title)return;title=false;$('#title').style.display='none';$('#go').blur();for(const k in keys)keys[k]=false;reset();const h=$('#help');h.style.animation='none';h.offsetWidth;h.style.animation=''}
 let pitch=.9,drag=null;try{pitch=+localStorage.getItem('pitch')||.9}catch(e){}
 const cv=ren.domElement;cv.style.touchAction='none';
 cv.onpointerdown=e=>{drag=e.clientY;cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(drag===null||!back)return;pitch=Math.max(.3,Math.min(1.35,pitch+(e.clientY-drag)*.005));drag=e.clientY};
 cv.onpointerup=cv.onpointercancel=()=>{drag=null;try{localStorage.setItem('pitch',pitch)}catch(e){}};
+const touch=matchMedia('(pointer:coarse),(max-width:700px)').matches;if(touch)$('#g').classList.add('touch');
+const joy={x:0,y:0},st=$('#stick');let jid=null;
+function joyMove(e){const r=st.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/46,y=(e.clientY-r.top-r.height/2)/46;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=l<.2?0:x;joy.y=l<.2?0:y;$('#knob').style.transform=`translate(${x*38}px,${y*38}px)`}
+function joyEnd(){jid=null;joy.x=joy.y=0;$('#knob').style.transform=''}
+st.onpointerdown=e=>{jid=e.pointerId;st.setPointerCapture(jid);joyMove(e)};st.onpointermove=e=>{if(e.pointerId===jid)joyMove(e)};
+st.onpointerup=st.onpointercancel=st.onlostpointercapture=joyEnd;
 function toggle(){back=!back;labels();try{localStorage.setItem('view2',back?'back':'side')}catch(e){}}
 function dash(){if(title)return;if(S.over){if(canRetry())reset();return}if(S.cd>0||S.act==='rush')return;
  const th=angle(P,E);let [fw,sd]=input();if(!fw&&!sd)sd=-1;
@@ -180,7 +199,7 @@ function step(dt){
  S.et-=dt;
  if(S.et<=0){if(S.es==='idle'){choose()}else if(S.es==='wind'){S.es='slash';S.et=.14}else if(S.es==='slash')strike();else{S.es='idle';S.et=S.phase>1?.15+R()*.3:.3+R()*.5}}
  if(!S.hp||!S.eh)end()}
-function end(){S.over=true;S.overAt=performance.now();clearShots();$('#msg').innerHTML=(S.eh?'勇者は倒れた':'魔王を討伐！')+'<br><small>スペースキーで再戦</small>'}
+function end(){S.over=true;S.overAt=performance.now();clearShots();$('#msg').innerHTML=(S.eh?'勇者は倒れた':'魔王を討伐！')+'<br><small>'+(touch?'下のボタンで再戦':'スペースキーで再戦')+'</small>'}
 // ポーズ: [肩z,肩y,肘z,前傾,ひねり,腰の沈み,剣の軌跡]
 // [肩z,肩y,肘z,腰の前傾,腰のひねり,沈み,軌跡,手首,左肩,左肘]
 const POSE={idle:[-.7,0,1.2,-.12,0,.08,0,.2,-.3,.8],windL:[.6,1.3,1.4,0,1,.14,0,.4,.6,1.2],light:[0,-1.4,.1,-.25,-1,.18,1,-.4,-.8,.3],
@@ -232,6 +251,7 @@ $('#go').onclick=begin;$('#again').onclick=()=>{if(canRetry())reset()};
 const code=e=>({ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[e.key]||e.key.toLowerCase());
 addEventListener('keydown',e=>{const c=code(e),a={j:'light',k:'guard',l:'heavy'}[c];if(a&&!e.repeat)act(a);if(c==='shift'&&!e.repeat)dash();if(c==='c'&&!e.repeat)toggle();if(c===' '){e.preventDefault();if(!e.repeat){if(title)begin();else if(S.over){if(canRetry())reset()}else rush()}}if('wasd'.includes(c)){keys[c]=true;e.preventDefault()}});
 addEventListener('keyup',e=>keys[code(e)]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+if(touch)$('#help').innerHTML='赤＝防御で受け流し　紫・橙＝輪の外へ<br>青・緑＝横へ　白＝回避';
 reset();requestAnimationFrame(frame);
-window.__t={waveM,get pitch(){return pitch},begin,orbs,marks,get title(){return title},toggle,cam,get blend(){return blend},dash,choose,rush,NAMES,burst,get S(){return S},P,E,keys,act,step,strike,reset,dist,off};
+window.__t={joy,waveM,get pitch(){return pitch},begin,orbs,marks,get title(){return title},toggle,cam,get blend(){return blend},dash,choose,rush,NAMES,burst,get S(){return S},P,E,keys,act,step,strike,reset,dist,off};
 </script></body></html>
