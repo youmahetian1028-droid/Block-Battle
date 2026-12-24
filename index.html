@@ -20,16 +20,18 @@ button:focus-visible{outline:3px solid #fff}
 .touch #stick{display:block;position:absolute;left:14px;bottom:30px;width:128px;height:128px;border-radius:50%;border:2px solid var(--gold);background:#0007;z-index:2;touch-action:none}
 .touch #knob{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:#f2eadbcc;pointer-events:none}
 .touch #btns{left:auto;right:10px;width:206px;height:184px;display:block;bottom:14px}
-.touch #btns>button{position:absolute;width:62px;height:68px;padding:0;border-radius:50%;background:#c9577fd9;border:2px solid #ffd3e0;font-size:16px}
-.touch #btns>button:active{background:#ff86ad}
+.touch #btns>button{position:absolute;width:62px;height:62px;padding:0;border-radius:50%;background:#171c22cc;border:2px solid var(--gold);font-size:16px}
+.touch #btns>button:active{background:#59616b}
 .touch #btns>[data-a=heavy]{right:18px;bottom:114px}
 .touch #btns>[data-a=guard]{right:88px;bottom:94px}
 .touch #btns>#dash{right:132px;bottom:22px}
-.touch #btns>[data-a=light]{right:0;bottom:0;width:120px;height:108px;border-radius:50% 50% 44% 44%/62% 62% 38% 38%;font-size:24px}
+.touch #btns>[data-a=light]{right:4px;bottom:0;width:112px;height:112px;font-size:24px}
+.bar{position:absolute;left:0;right:0;height:0;background:#000;transition:height .8s;z-index:3;pointer-events:none}
+.cine .bar{height:11%}.cine #btns,.cine #stick,.cine #help,.cine #view,.cine .hp{visibility:hidden}
 .touch #help{font-size:11px;top:32px}
 </style></head><body><div id="g">
 <div class="hp" id="ph"><i></i></div><div class="hp" id="eh"><i></i></div>
-<div id="help">赤＝受け流せる　紫＝防御不可、離れる　青＝飛び道具、避ける　橙＝隕石、輪から出る<br>緑＝突進、横へ　白＝衝撃波、回避　画面を上下にドラッグで角度変更<br>回避 Shift　移動 WASD・矢印キー　視点 C</div><div id="fx" style="position:absolute;inset:0;opacity:0;pointer-events:none"></div><div id="msg"></div>
+<div id="help">赤＝受け流せる　紫＝防御不可、離れる　青＝飛び道具、避ける　橙＝隕石、輪から出る<br>緑＝突進、横へ　白＝衝撃波、回避　画面を上下にドラッグで角度変更<br>回避 Shift　移動 WASD・矢印キー　視点 C</div><div id="fx" style="position:absolute;inset:0;opacity:0;pointer-events:none"></div><div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div><div id="msg"></div>
 <button id="rush" hidden style="position:absolute;top:30%;left:50%;transform:translateX(-50%);font-size:24px;border:3px solid #ffd040;box-shadow:0 0 24px #ffd040;white-space:nowrap">聖光ラッシュ<span class="k"> (Space)</span></button><button id="view" style="position:absolute;top:84px;right:3%;font-size:14px;padding:8px 12px"></button><div id="title" style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(#3a1a5cd9,#0b0614f2);text-align:center;padding:16px"><h1 style="margin:0;font-size:min(11vw,64px);color:#ffd86a;text-shadow:0 0 24px #b040ff">勇者と魔王の決戦</h1><button id="go" style="font-size:20px">スタート</button><small class="k">スペースキーを押して開始</small></div><button id="again" hidden style="position:absolute;top:48%;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap">もう一度戦う<span class="k"> (Space)</span></button><div id="stick" aria-label="移動スティック"><div id="knob"></div></div><div id="btns"><div id="pad"><button data-m="w">奥へ回る</button><button data-m="a">下がる</button><button data-m="d">詰める</button><button data-m="s">手前へ回る</button></div><button id="dash">回避<span class="k"> (Shift)</span></button><button data-a="light">弱<span class="k"> (J)</span></button><button data-a="guard">防御<span class="k"> (K)</span></button><button data-a="heavy">強<span class="k"> (L)</span></button></div></div>
 <script>/* three.js r128, MIT License */
 /**
@@ -112,8 +114,24 @@ function effects(dt){
 let S,view=0;const keys={};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const dist=()=>Math.hypot(E.x-P.x,E.z-P.z),angle=(a,b)=>Math.atan2(b.z-a.z,b.x-a.x),off=(a,b)=>Math.abs(wrap(angle(a,b)-a.dir));
-const canRetry=()=>S.over&&performance.now()-S.overAt>700;
-function reset(){scene.background.set(0x1c1230);scene.fog.color.set(0x1c1230);E.g.scale.setScalar(1.15);clearShots();scene.children.forEach(o=>{if(o.scale.x>=5&&o.material&&o.material.blending===2)o.visible=false});Object.assign(P,{x:-1.3,z:0,dir:0,hurt:0});Object.assign(E,{x:1.3,z:0,dir:Math.PI,hurt:0});view=0;S={hp:100,eh:400,act:null,at:0,guard:9,combo:-1,chain:0,queue:false,es:'idle',et:1,kind:'red',phase:1,multi:0,dash:0,inv:0,cd:0,shake:0,over:false,msgT:0};say('決戦開始',1)}
+const canRetry=()=>S.over&&(S.eh?performance.now()-S.overAt>700:S.cine>=DUR);
+const DUR=6,debris=[];
+function clearCine(){debris.forEach(d=>scene.remove(d));debris.length=0;E.g.visible=true;E.g.traverse(o=>{if(o.isMesh&&o.userData.m){o.material=o.userData.m;o.userData.m=null}});$('#g').classList.remove('cine')}
+function startCine(){S.cine=0;S.boom=false;S.base=angle(E,P);$('#g').classList.add('cine');$('#msg').textContent='';
+ E.g.traverse(o=>{if(o.isMesh&&o.material.emissive){o.userData.m=o.material;o.material=o.material.clone()}})}
+function explode(){S.boom=true;E.g.updateMatrixWorld(true);E.g.traverse(o=>{if(!o.isMesh||!o.userData.m)return;const m=new THREE.Mesh(geo,o.userData.m);o.matrixWorld.decompose(m.position,m.quaternion,m.scale);
+  const dx=m.position.x-E.x,dz=m.position.z-E.z;m.v=new THREE.Vector3(dx*5+R()*6-3,R()*9,dz*5+R()*6-3);scene.add(m);debris.push(m)});
+ E.g.visible=false;[0xffffff,0xffd040,0xff4080].forEach((c,i)=>{burst(E,c,80,i>0);ring(E.x,.3+i,E.z,c,7+i*4,i<2)});S.stop=0;S.shake=1.2}
+function cine(dt){if(S.cine===undefined)return;const was=S.cine;S.cine+=dt;const c=S.cine;
+ if(!S.boom){const k=Math.pow(Math.min(1,c/2.6),2.5);E.g.traverse(o=>{if(o.isMesh&&o.userData.m){o.material.emissive.setRGB(k,k*.85,k*.45)}});
+  for(let i=0;i<3;i++){const a=R()*6.283;spark(E.x,1.8,E.z,Math.cos(a)*5,R()*8-1,Math.sin(a)*5,i?0xffe080:0xffffff,.45)}
+  if(c>=2.6)explode()}
+ debris.forEach(d=>{d.v.y-=7*dt;d.position.addScaledVector(d.v,dt*(c<3.6?.35:1));d.rotation.x+=dt*4;d.rotation.z+=dt*3;d.scale.multiplyScalar(1-dt*.45)});
+ if(was<DUR&&c>=DUR){$('#msg').innerHTML='魔王を討伐！<br><small>'+(touch?'下のボタンで再戦':'スペースキーで再戦')+'</small>';debris.forEach(d=>d.visible=false)}}
+// 映画風カメラ: 低い位置から回り込み、寄って、爆発で引く
+function cineCam(){const c=S.cine,sc=E.g.scale.x,p=camD>12?1.5:1,a=S.base+1.65+c*.22,d=(c<2.6?12-c*1.2:8.9+Math.min(1,(c-2.6)*1.5)*6)*sc*.75*p,sh=(R()-.5)*(S.boom?S.shake:c*.06);
+ cam.position.set(E.x+Math.cos(a)*d+sh,.7+(c<2.6?c*.25:1.35+(c-2.6)*.7)+sh,E.z+Math.sin(a)*d);cam.lookAt(E.x,1.5*sc,E.z);lamps.forEach(l=>l.visible=(l.position.x-E.x)*Math.cos(a)+(l.position.z-E.z)*Math.sin(a)<3)}
+function reset(){clearCine();scene.background.set(0x1c1230);scene.fog.color.set(0x1c1230);E.g.scale.setScalar(1.15);clearShots();scene.children.forEach(o=>{if(o.scale.x>=5&&o.material&&o.material.blending===2)o.visible=false});Object.assign(P,{x:-1.3,z:0,dir:0,hurt:0});Object.assign(E,{x:1.3,z:0,dir:Math.PI,hurt:0});view=0;S={hp:100,eh:400,act:null,at:0,guard:9,combo:-1,chain:0,queue:false,es:'idle',et:1,kind:'red',phase:1,multi:0,dash:0,inv:0,cd:0,shake:0,over:false,msgT:0};say('決戦開始',1)}
 function say(t,d=.8){$('#msg').textContent=t;S.msgT=d}
 const NAMES=['横薙ぎ','返し斬り','斬り上げ','袈裟斬り','回転斬り'];
 function start(a){S.act=a;S.at=0;S.hit=false;S.queue=false;P.trail.a=0;if(a==='guard')S.guard=0;if(a!=='light')S.combo=-1;else{S.combo=S.chain>0?(S.combo+1)%5:0}}
@@ -199,7 +217,7 @@ function step(dt){
  S.et-=dt;
  if(S.et<=0){if(S.es==='idle'){choose()}else if(S.es==='wind'){S.es='slash';S.et=.14}else if(S.es==='slash')strike();else{S.es='idle';S.et=S.phase>1?.15+R()*.3:.3+R()*.5}}
  if(!S.hp||!S.eh)end()}
-function end(){S.over=true;S.overAt=performance.now();clearShots();$('#msg').innerHTML=(S.eh?'勇者は倒れた':'魔王を討伐！')+'<br><small>'+(touch?'下のボタンで再戦':'スペースキーで再戦')+'</small>'}
+function end(){S.over=true;const won=!S.eh;S.act=null;P.trail.a=E.trail.a=0;S.overAt=performance.now();clearShots();$('#msg').innerHTML=(S.eh?'勇者は倒れた':'魔王を討伐！')+'<br><small>'+(touch?'下のボタンで再戦':'スペースキーで再戦')+'</small>';if(won)startCine()}
 // ポーズ: [肩z,肩y,肘z,前傾,ひねり,腰の沈み,剣の軌跡]
 // [肩z,肩y,肘z,腰の前傾,腰のひねり,沈み,軌跡,手首,左肩,左肘]
 const POSE={idle:[-.7,0,1.2,-.12,0,.08,0,.2,-.3,.8],windL:[.6,1.3,1.4,0,1,.14,0,.4,.6,1.2],light:[0,-1.4,.1,-.25,-1,.18,1,-.4,-.8,.3],
@@ -223,10 +241,10 @@ function animate(c,name,t,dt,dead){
  c.g.position.set(c.x,.05,c.z);c.g.rotation.y=-c.dir}
 function pose(t,dt){
  const a=S.act,pn=a==='rush'?(S.n?'c'+(S.n%4):'w3'):!a?'idle':a==='guard'?'guard':a==='light'?(S.at<(S.combo===4?.14:.08)?'w':'c')+S.combo:(S.at<.42?'windH':'heavy');
- animate(P,pn,t,dt,!S.hp);animate(E,{idle:'idle',wind:'windH',slash:'heavy',back:'heavy',stun:'stun',charge:'heavy'}[S.es],t,dt,!S.eh);
+ animate(P,pn,t,dt,!S.hp);animate(E,S.cine!==undefined?'stun':{idle:'idle',wind:'windH',slash:'heavy',back:'heavy',stun:'stun',charge:'heavy'}[S.es],t,dt,false);
  
  lines.forEach(l=>{if(!l.visible)return;l.material.opacity-=dt*(a==='rush'?.6:2.5);if(l.material.opacity<=0)l.visible=false});
- $('#again').hidden=!S.over;$('#rush').hidden=!(S.es==='stun'&&!S.act&&!S.over);ren.domElement.style.filter=a==='rush'?'brightness(.6)':'';
+ $('#again').hidden=!S.over||(!S.eh&&!(S.cine>=DUR));$('#rush').hidden=!(S.es==='stun'&&!S.act&&!S.over);ren.domElement.style.filter=S.cine!==undefined?'saturate(1.7) contrast(1.2) brightness('+(S.boom?1.05:.9)+')':a==='rush'?'brightness(.6)':'';
  flash.visible=S.es==='wind'&&!S.over;flash.children.forEach((m,i)=>{if(i<2)m.material.color.set(COL[S.kind])});
  zone.visible=flash.visible&&S.kind==='purple';zone.position.set(E.x,.12,E.z);zone.material.opacity=.5+Math.sin(t*20)*.3;orbs.forEach(o=>{o.scale.setScalar(.45);o.material.opacity=1;o.rotation.set(t*9,t*7,0)});lane.visible=flash.visible&&S.kind==='charge';lane.position.set(E.x+Math.cos(E.dir)*4.7,.13,E.z+Math.sin(E.dir)*4.7);lane.rotation.y=-E.dir;lane.scale.set(9.4,.02,1.8);lane.material.opacity=.35+Math.sin(t*20)*.15;waveM.material.opacity=.9;
  marks.forEach(m=>{m.visible=flash.visible&&S.kind==='meteor';m.material.opacity=.6+Math.sin(t*20)*.3});flash.position.set(E.x,2.8*E.g.scale.x,E.z);flash.rotation.set(0,-view,t*5);
@@ -238,7 +256,7 @@ function pose(t,dt){
  cam.position.set(cx+sh,mix(1.2+camD*.27,.3+Math.sin(pitch)*rad),cz);cam.lookAt(mix(mx,lx),mix(1.1,.3+Math.max(0,.9-pitch)*3),mix(mz,lz));
  const l2=Math.hypot(cx-mx,cz-mz);lamps.forEach(l=>l.visible=((l.position.x-mx)*(cx-mx)+(l.position.z-mz)*(cz-mz))/l2<3)}
 let last=0;
-function frame(ms){const t=ms/1000,real=Math.min(.05,t-last),dt=S.stop>0?real*.08:real;S.stop-=real;last=t;step(dt);pose(t,dt);effects(dt);
+function frame(ms){const t=ms/1000,real=Math.min(.05,t-last),dt=S.stop>0?real*.08:real;S.stop-=real;last=t;step(dt);pose(t,dt);cine(real);effects(dt);if(S.cine!==undefined)cineCam();
  petals.forEach((p,i)=>{p.position.x+=dt*(.6+i%5*.15);p.position.y+=dt*.6;p.rotation.x+=dt*2;p.rotation.z+=dt;if(p.position.y>5)p.position.y=0;if(p.position.x>18)p.position.x=-18});
  
   S.shake*=.85;$('#ph i').style.width=S.hp+'%';$('#eh i').style.width=S.eh/4+'%';ren.render(scene,cam);requestAnimationFrame(frame)}
@@ -253,5 +271,5 @@ addEventListener('keydown',e=>{const c=code(e),a={j:'light',k:'guard',l:'heavy'}
 addEventListener('keyup',e=>keys[code(e)]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 if(touch)$('#help').innerHTML='赤＝防御で受け流し　紫・橙＝輪の外へ<br>青・緑＝横へ　白＝回避';
 reset();requestAnimationFrame(frame);
-window.__t={joy,waveM,get pitch(){return pitch},begin,orbs,marks,get title(){return title},toggle,cam,get blend(){return blend},dash,choose,rush,NAMES,burst,get S(){return S},P,E,keys,act,step,strike,reset,dist,off};
+window.__t={debris,joy,waveM,get pitch(){return pitch},begin,orbs,marks,get title(){return title},toggle,cam,get blend(){return blend},dash,choose,rush,NAMES,burst,get S(){return S},P,E,keys,act,step,strike,reset,dist,off};
 </script></body></html>
