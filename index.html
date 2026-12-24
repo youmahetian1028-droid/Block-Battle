@@ -29,12 +29,12 @@ html,body,body *{touch-action:none;-webkit-user-select:none;user-select:none;-we
 .touch #btns>#dash{right:132px;bottom:22px}
 .touch #btns>[data-a=light]{right:4px;bottom:0;width:112px;height:112px;font-size:24px}
 .bar{position:absolute;left:0;right:0;height:0;background:#000;transition:height .8s;z-index:3;pointer-events:none}
-.cine .bar{height:11%}.cine #btns,.cine #stick,.cine #help,.cine #view,.cine .hp{visibility:hidden}
+.cine .bar{height:11%}.cine #btns,.cine #stick,.cine #help,.cine #view,.cine #mute,.cine .hp{visibility:hidden}
 .touch #help{font-size:11px;top:32px}
 </style></head><body><div id="g">
 <div class="hp" id="ph"><i></i></div><div class="hp" id="eh"><i></i></div>
 <div id="help">赤＝受け流せる　紫＝防御不可、離れる　青＝飛び道具、避ける　橙＝隕石、輪から出る<br>緑＝突進、横へ　白＝衝撃波、回避　画面を上下にドラッグで角度変更<br>回避 Shift　移動 WASD・矢印キー　視点 C</div><div id="fx" style="position:absolute;inset:0;opacity:0;pointer-events:none"></div><div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div><div id="msg"></div>
-<button id="rush" hidden style="position:absolute;top:30%;left:50%;transform:translateX(-50%);font-size:24px;border:3px solid #ffd040;box-shadow:0 0 24px #ffd040;white-space:nowrap">聖光ラッシュ<span class="k"> (Space)</span></button><button id="view" style="position:absolute;top:84px;right:3%;font-size:14px;padding:8px 12px"></button><div id="title" style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(#3a1a5cd9,#0b0614f2);text-align:center;padding:16px"><h1 style="margin:0;font-size:min(11vw,64px);color:#ffd86a;text-shadow:0 0 24px #b040ff">勇者と魔王の決戦</h1><button id="go" style="font-size:20px">スタート</button><small class="k">スペースキーを押して開始</small></div><button id="again" hidden style="position:absolute;top:48%;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap">もう一度戦う<span class="k"> (Space)</span></button><div id="stick" aria-label="移動スティック"><div id="knob"></div></div><div id="btns"><div id="pad"><button data-m="w">奥へ回る</button><button data-m="a">下がる</button><button data-m="d">詰める</button><button data-m="s">手前へ回る</button></div><button id="dash">回避<span class="k"> (Shift)</span></button><button data-a="light">弱<span class="k"> (J)</span></button><button data-a="guard">防御<span class="k"> (K)</span></button><button data-a="heavy">強<span class="k"> (L)</span></button></div></div>
+<button id="rush" hidden style="position:absolute;top:30%;left:50%;transform:translateX(-50%);font-size:24px;border:3px solid #ffd040;box-shadow:0 0 24px #ffd040;white-space:nowrap">聖光ラッシュ<span class="k"> (Space)</span></button><button id="view" style="position:absolute;top:84px;right:3%;font-size:14px;padding:8px 12px"></button><div id="title" style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(#3a1a5cd9,#0b0614f2);text-align:center;padding:16px"><h1 style="margin:0;font-size:min(11vw,64px);color:#ffd86a;text-shadow:0 0 24px #b040ff">勇者と魔王の決戦</h1><button id="go" style="font-size:20px">スタート</button><small class="k">スペースキーを押して開始</small></div><button id="again" hidden style="position:absolute;top:48%;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap">もう一度戦う<span class="k"> (Space)</span></button><div id="stick" aria-label="移動スティック"><div id="knob"></div></div><button id="mute" style="position:absolute;top:128px;right:3%;font-size:14px;padding:8px 12px;z-index:6"></button><div id="btns"><div id="pad"><button data-m="w">奥へ回る</button><button data-m="a">下がる</button><button data-m="d">詰める</button><button data-m="s">手前へ回る</button></div><button id="dash">回避<span class="k"> (Shift)</span></button><button data-a="light">弱<span class="k"> (J)</span></button><button data-a="guard">防御<span class="k"> (K)</span></button><button data-a="heavy">強<span class="k"> (L)</span></button></div></div>
 <script>/* three.js r128, MIT License */
 /**
  * @license
@@ -258,7 +258,7 @@ function pose(t,dt){
  cam.position.set(cx+sh,mix(1.2+camD*.27,.3+Math.sin(pitch)*rad),cz);cam.lookAt(mix(mx,lx),mix(1.1,.3+Math.max(0,.9-pitch)*3),mix(mz,lz));
  const l2=Math.hypot(cx-mx,cz-mz);lamps.forEach(l=>l.visible=((l.position.x-mx)*(cx-mx)+(l.position.z-mz)*(cz-mz))/l2<3)}
 let last=0;
-function frame(ms){const t=ms/1000,real=Math.min(.05,t-last),dt=S.stop>0?real*.08:real;S.stop-=real;last=t;step(dt);pose(t,dt);cine(real);effects(dt);if(S.cine!==undefined)cineCam();
+function frame(ms){const t=ms/1000,real=Math.min(.05,t-last),dt=S.stop>0?real*.08:real;S.stop-=real;last=t;step(dt);pose(t,dt);cine(real);effects(dt);sounds();if(S.cine!==undefined)cineCam();
  petals.forEach((p,i)=>{p.position.x+=dt*(.6+i%5*.15);p.position.y+=dt*.6;p.rotation.x+=dt*2;p.rotation.z+=dt;if(p.position.y>5)p.position.y=0;if(p.position.x>18)p.position.x=-18});
  
   S.shake*=.85;$('#ph i').style.width=S.hp+'%';$('#eh i').style.width=S.eh/4+'%';ren.render(scene,cam);requestAnimationFrame(frame)}
@@ -275,5 +275,36 @@ if(touch)$('#help').innerHTML='赤＝防御で受け流し　紫・橙＝輪の�
 reset();requestAnimationFrame(frame);
 // ズーム・スクロール・長押しメニューを止める
 for(const n of ['touchmove','gesturestart','gesturechange','dblclick','contextmenu','wheel'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
-window.__t={debris,joy,waveM,get pitch(){return pitch},begin,orbs,marks,get title(){return title},toggle,cam,get blend(){return blend},dash,choose,rush,NAMES,burst,get S(){return S},P,E,keys,act,step,strike,reset,dist,off};
+// 効果音とBGM(WebAudioで合成。音声ファイル不要)
+let ac,out,meter,noiseBuf,muted=false,beat=0,nextBeat=0,prev={};const played={};
+try{muted=localStorage.getItem('mute')==='1'}catch(e){}
+function unlock(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();out=ac.createGain();out.gain.value=muted?0:.5;meter=ac.createAnalyser();const comp=ac.createDynamicsCompressor();out.connect(comp);comp.connect(meter);meter.connect(ac.destination);
+ noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}if(ac.state!=='running')ac.resume()}
+function env(vol,t,len){const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);g.connect(out);return g}
+function tone(f0,f1,len,vol,type='square',delay=0){const t=ac.currentTime+delay,o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);o.connect(env(vol,t,len));o.start(t);o.stop(t+len)}
+function noise(f0,f1,len,vol,type='bandpass',delay=0){const t=ac.currentTime+delay,s=ac.createBufferSource(),q=ac.createBiquadFilter();s.buffer=noiseBuf;s.loop=true;q.type=type;q.frequency.setValueAtTime(f0,t);q.frequency.exponentialRampToValueAtTime(f1,t+len);s.connect(q);q.connect(env(vol,t,len));s.start(t);s.stop(t+len)}
+const shakin=(v=1,p=1)=>{noise(3000*p,11000,.11,.55*v,'highpass');[2093,3322,4699,6271].forEach((h,i)=>tone(h*p,h*p*.995,.42-i*.06,(.2-i*.035)*v,i?'sine':'triangle',.07))};
+const SE={swing:()=>shakin(1,.94+R()*.12),heavy:()=>{shakin(1.3,.72);tone(120,400,.4,.15,'sawtooth')},
+ hit:()=>{noise(3000,400,.16,.7,'lowpass');tone(220,60,.14,.4)},parry:()=>{[1760,2637,3520].forEach((f,i)=>tone(f,f*.98,.5,.25,'triangle',i*.03));noise(6000,3000,.2,.4,'highpass')},
+ block:()=>{tone(900,500,.12,.3);noise(2500,900,.1,.4)},hurt:()=>tone(300,70,.3,.45,'sawtooth'),dash:()=>noise(400,3000,.2,.35),
+ warn:f=>{tone(f,f,.09,.18);tone(f*1.5,f*1.5,.14,.18,'square',.1)},rush:()=>tone(200,1600,.5,.3,'sawtooth'),slash:()=>shakin(.9,1+R()*.25),
+ phase:()=>{tone(60,200,1.2,.6,'sawtooth');noise(100,1500,1.2,.5,'lowpass')},boom:()=>{noise(2000,40,2,1,'lowpass');tone(110,30,1.6,.7,'sine')},
+ win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,i>2?1:.2,.3,'square',i*.18)),lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,f*.97,.5,.3,'triangle',i*.3)),start:()=>{tone(440,880,.25,.3);tone(880,1320,.3,.25,'square',.12)}};
+function se(n,a){if(!ac||muted)return;played[n]=(played[n]||0)+1;SE[n](a)}
+function music(){if(!ac||muted||title||S.over)return;const t=ac.currentTime;if(t<nextBeat)return;const step=.21-S.phase*.015;nextBeat=t+step;const i=beat++%16,root=[55,55,43.7,49][beat>>4&3]*(S.phase>2?1.122:1);
+ if(i%2===0)tone(root*2,root*2,step*1.6,.22,'triangle');if(i%4===0)tone(150,45,.14,.45,'sine');if(i%4===2)noise(5000,5000,.05,.15,'highpass');
+ if(S.phase>1||i%2===0)tone(root*[8,9.5,12,9.5,8,12,14.3,12][i%8],root*[8,9.5,12,9.5,8,12,14.3,12][i%8],step*.8,.06)}
+function sounds(){const c={S,act:S.act,combo:S.combo,at:S.at,es:S.es,hp:S.hp,eh:S.eh,phase:S.phase,n:S.n,cd:S.cd,over:S.over,boom:S.boom,done:S.cine>=DUR,title},p=prev;prev=c;
+ if(p.title&&!title)return se('start');if(p.S!==S||title)return;
+ if(c.act==='light'&&(p.act!=='light'||c.combo!==p.combo))se('swing');if(c.act==='heavy'&&p.act!=='heavy')se('heavy');if(c.act==='rush'&&p.act!=='rush')se('rush');
+ if(c.n>(p.n||0))se('slash');else if(c.eh<p.eh)se('hit');
+ if(c.hp<p.hp)se(p.act==='guard'&&c.act==='guard'?'block':'hurt');
+ if(c.es==='stun'&&p.es!=='stun')se('parry');if(c.es==='wind'&&p.es!=='wind')se('warn',{red:880,purple:330,blue:660,charge:520,wave:1100,meteor:250}[S.kind]);
+ if(c.cd>p.cd+.1)se('dash');if(c.phase>p.phase)se('phase');if(c.boom&&!p.boom)se('boom');if(c.done&&!p.done)se('win');if(c.over&&!p.over&&!c.hp)se('lose');music()}
+function mute(){muted=!muted;unlock();if(out)out.gain.value=muted?0:.5;$('#mute').textContent='音：'+(muted?'切':'入');try{localStorage.setItem('mute',muted?'1':'0')}catch(e){}}
+$('#mute').textContent='音：'+(muted?'切':'入');$('#mute').onclick=mute;
+for(const n of ['pointerdown','pointerup','touchend','keydown','click'])addEventListener(n,unlock,true);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m'&&!e.repeat)mute()});
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+window.__t={played,get ac(){return ac},get meter(){return meter},debris,joy,waveM,get pitch(){return pitch},begin,orbs,marks,get title(){return title},toggle,cam,get blend(){return blend},dash,choose,rush,NAMES,burst,get S(){return S},P,E,keys,act,step,strike,reset,dist,off};
 </script></body></html>
